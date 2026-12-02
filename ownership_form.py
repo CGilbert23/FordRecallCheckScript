@@ -128,10 +128,10 @@ def _overlay(year, make, model, vin, on):
 def build_form(year, make, model, vin, on=None):
     """Return the filled form as PDF bytes. `on` is the form date (default today)."""
     on = on or date.today()
-    page = PdfReader(TEMPLATE_PATH).pages[0]
-    page.merge_page(PdfReader(_overlay(year, make, model, vin, on)).pages[0])
-    out = PdfWriter()
-    out.add_page(page)
+    # Merge on the writer's copy of the page: pypdf 7 refuses to merge onto a
+    # page that isn't attached to a writer.
+    out = PdfWriter(clone_from=TEMPLATE_PATH)
+    out.pages[0].merge_page(PdfReader(_overlay(year, make, model, vin, on)).pages[0])
     buf = io.BytesIO()
     out.write(buf)
     return buf.getvalue()
