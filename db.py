@@ -57,6 +57,28 @@ KEY_MAKES = [
     'Lincoln', 'Mazda', 'Nissan', 'Ram', 'Subaru', 'Toyota',
 ]
 KEY_TYPES = ['Fob', 'Turnkey', 'Flip Key']
+
+
+def normalize_key_make(raw):
+    """Map a make string onto KEY_MAKES, or None if it can't be placed.
+
+    Route Sheet copies CDK's make straight in, and CDK abbreviates
+    ("TOYO", "CHEV", "HYUN"). Exact match first (case-insensitive), then a
+    unique prefix of 3+ letters. Anything else returns None so the edit form
+    shows "Select..." -- with no matching <option> the browser would otherwise
+    fall through to the first one, Acura, and a save would write it.
+    """
+    s = (raw or '').strip().lower()
+    if not s:
+        return None
+    for m in KEY_MAKES:
+        if m.lower() == s:
+            return m
+    if len(s) >= 3:
+        hits = [m for m in KEY_MAKES if m.lower().startswith(s)]
+        if len(hits) == 1:
+            return hits[0]
+    return None
 KEY_PROGRAMMING_COST_DEFAULT = 60.00
 KEY_PROGRAMMING_COST_INTERNAL = 60.00
 KEY_PROGRAMMING_COST_CUSTOMER = 100.00

@@ -140,7 +140,7 @@
                     <div>
                         <label for="make">Make</label>
                         <select name="make" id="make" required>
-                            <option value="" disabled {% if not form.make %}selected{% endif %}>Select...</option>
+                            <option value="" disabled {% if form.make not in makes %}selected{% endif %}>Select...</option>
                             {% for m in makes %}
                             <option value="{{ m }}" {% if form.make == m %}selected{% endif %}>{{ m }}</option>
                             {% endfor %}

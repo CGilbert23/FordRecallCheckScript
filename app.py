@@ -1548,7 +1548,7 @@ def mobile_key_edit(key_id):
         'ro_number': existing.get('ro_number') or '',
         'vin': existing.get('vin') or '',
         'year': str(existing.get('year') or ''),
-        'make': existing.get('make') or '',
+        'make': db.normalize_key_make(existing.get('make')) or '',
         'model': existing.get('model') or '',
         'key_type': existing.get('key_type') or '',
         'key_fob_part_number': existing.get('key_fob_part_number') or '',
