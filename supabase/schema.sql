@@ -218,6 +218,18 @@ create trigger mobile_keys_updated_at
   before update on mobile_keys
   for each row execute function set_updated_at();
 
+-- Ford Vehicle Ownership Verification Form, attached to a key. The "Form"
+-- button in the Key Code modal generates it once and saves the PDF here; every
+-- later click opens this saved copy (same date, same signature) rather than
+-- making a new one. One per key; deleting the key deletes its form.
+create table mobile_key_ownership_forms (
+  key_id uuid primary key references mobile_keys(id) on delete cascade,
+  form_date date not null,
+  filename text not null,
+  pdf_b64 text not null,
+  created_at timestamptz not null default now()
+);
+
 -- Key code contacts: backs the "Key Code Contacts" page under Mobile Keys.
 -- Free-text reference list of who to reach out to at each store for a key
 -- code. Every column is nullable -- rows are typed in inline.

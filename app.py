@@ -1380,8 +1380,15 @@ def mobile_keys_list():
     except Exception as e:
         logger.error(f"Failed to list mobile keys: {e}")
         rows = []
+    try:
+        forms = db.ownership_form_dates()
+    except Exception as e:
+        logger.error(f"Failed to list ownership forms: {e}")
+        forms = {}
     for r in rows:
         _compute_key_totals(r)
+        fd = forms.get(r.get('id'))
+        r['form_date'] = f"{fd[5:7]}/{fd[8:10]}/{fd[:4]}" if fd else ''
     # Skipped keys (never ordered, we knew we couldn't do them) get their own
     # table under the main one.
     return render_template('mobile_keys.html',
@@ -1644,6 +1651,42 @@ def mobile_key_set_key_code(key_id):
     except Exception as e:
         logger.error(f"Set key code failed for {key_id}: {e}")
     return redirect(url_for('mobile_keys_list'))
+
+
+@app.route('/mobile-keys/<key_id>/ownership-form')
+def mobile_key_ownership_form(key_id):
+    # The "Form" button in the Key Code modal: Ford's Vehicle Ownership
+    # Verification Form, filled in for this key, opened inline in a new tab.
+    # The first click generates it and saves it against the key; every later
+    # click serves that saved copy, so the attachment keeps its original date.
+    # ?d= is the browser's local date at the click (the form's date); the
+    # server date is only a fallback.
+    import ownership_form
+    from datetime import date
+    saved = None
+    try:
+        saved = db.get_ownership_form(key_id)
+    except Exception as e:
+        logger.error(f"Load ownership form failed for {key_id}: {e}")
+    if saved:
+        return send_file(io.BytesIO(saved['pdf']), mimetype='application/pdf',
+                         as_attachment=False, download_name=saved['filename'])
+
+    key = db.get_mobile_key(key_id)
+    if not key:
+        return 'Key not found', 404
+    try:
+        on = date.fromisoformat(request.args.get('d', ''))
+    except ValueError:
+        on = date.today()
+    pdf = ownership_form.build_form(key.get('year'), key.get('make'), key.get('model'), key.get('vin'), on)
+    name = f"Ownership Form - {(key.get('vin') or key_id)}.pdf"
+    try:
+        db.save_ownership_form(key_id, on, name, pdf)
+    except Exception as e:
+        # Still hand the form over; it just won't be kept.
+        logger.error(f"Save ownership form failed for {key_id}: {e}")
+    return send_file(io.BytesIO(pdf), mimetype='application/pdf', as_attachment=False, download_name=name)
 
 
 @app.route('/mobile-keys/<key_id>/notes', methods=['POST'])

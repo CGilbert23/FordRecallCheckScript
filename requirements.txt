@@ -9,3 +9,4 @@ apscheduler>=3.10
 requests>=2.31
 python-dotenv>=1.0
 websockets>=14.0
+reportlab>=4.0

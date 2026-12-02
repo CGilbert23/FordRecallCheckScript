@@ -591,6 +591,37 @@ def set_mobile_key_key_code(key_id, key_code, key_code_value=None):
     return res.data[0] if res.data else None
 
 
+def get_ownership_form(key_id):
+    """The saved ownership form for a key: {form_date, filename, pdf (bytes)} or None."""
+    import base64
+    client = get_client()
+    res = (client.table('mobile_key_ownership_forms')
+           .select('form_date,filename,pdf_b64').eq('key_id', key_id).limit(1).execute())
+    if not res.data:
+        return None
+    row = res.data[0]
+    return {'form_date': row['form_date'], 'filename': row['filename'],
+            'pdf': base64.b64decode(row['pdf_b64'])}
+
+
+def save_ownership_form(key_id, form_date, filename, pdf_bytes):
+    import base64
+    client = get_client()
+    client.table('mobile_key_ownership_forms').upsert({
+        'key_id': key_id,
+        'form_date': form_date.isoformat(),
+        'filename': filename,
+        'pdf_b64': base64.b64encode(pdf_bytes).decode('ascii'),
+    }).execute()
+
+
+def ownership_form_dates():
+    """{key_id: form_date} for every key with a saved form (no PDF bodies)."""
+    client = get_client()
+    res = client.table('mobile_key_ownership_forms').select('key_id,form_date').execute()
+    return {r['key_id']: r['form_date'] for r in (res.data or [])}
+
+
 def set_mobile_key_notes(key_id, notes):
     """Set the per-row free-text note (None clears it).
 

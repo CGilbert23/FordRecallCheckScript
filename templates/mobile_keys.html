@@ -204,6 +204,7 @@
                                         data-label="{{ k.year }} {{ k.make }} {{ k.model }}"
                                         data-checked="{{ '1' if k.key_code else '' }}"
                                         data-code="{{ k.key_code_value or '' }}"
+                                        data-form-date="{{ k.form_date }}"
                                         aria-label="{{ 'Edit key code' if k.key_code else 'Set key code' }}"
                                         title="{% if k.key_code %}Key code: {{ k.key_code_value or '(none entered)' }}{% else %}Set key code{% endif %}">{% if k.key_code %}✓{% endif %}</button>
                             </td>
@@ -340,6 +341,7 @@
                 <label for="key_code_value">Key code:</label>
                 <input type="text" name="key_code_value" id="key_code_value" placeholder="e.g. B1234" autocomplete="off">
                 <div class="modal-actions">
+                    <a href="#" id="keyCodeFormBtn" target="_blank" rel="noopener" class="btn btn-sm btn-outline" style="margin-right:auto" title="Ford Vehicle Ownership Verification Form, filled in for this car">Form</a>
                     <button type="button" data-modal-close class="btn btn-sm btn-light">Cancel</button>
                     <button type="submit" id="keyCodeClearBtn" class="btn btn-sm btn-outline">Uncheck</button>
                     <button type="submit" id="keyCodeSaveBtn" class="btn btn-sm">Save</button>
@@ -595,6 +597,7 @@
             var checkedField = document.getElementById('keyCodeChecked');
             var saveBtn = document.getElementById('keyCodeSaveBtn');
             var clearBtn = document.getElementById('keyCodeClearBtn');
+            var formBtn = document.getElementById('keyCodeFormBtn');
             if (!modal) return;
 
             function closeModal() { modal.classList.add('hidden'); }
@@ -614,12 +617,38 @@
                 checkedField.value = '1';
                 // Only offer "Uncheck" once the row is already checked.
                 clearBtn.style.display = checked ? '' : 'none';
+                // "Form" (bottom left): once generated it's saved against the
+                // key and shows as an attachment from then on, checked or not.
+                // Before that it's only offered while the key waits on its code.
+                var formDate = btn.dataset.formDate || '';
+                formBtn.textContent = formDate ? '📎 Form (' + formDate + ')' : 'Form';
+                formBtn.title = formDate
+                    ? 'Saved ownership form, generated ' + formDate
+                    : 'Generate the Ford Vehicle Ownership Verification Form for this car (saved to the key)';
+                formBtn.style.display = (checked && !formDate) ? 'none' : '';
+                formBtn.dataset.keyId = id;
+                formBtn._source = btn;
                 modal.classList.remove('hidden');
                 setTimeout(function () { input.focus(); }, 0);
             }
 
             saveBtn.addEventListener('click', function () { checkedField.value = '1'; });
             clearBtn.addEventListener('click', function () { checkedField.value = '0'; });
+            // Date the form with the local date at the moment of the click.
+            formBtn.addEventListener('click', function () {
+                var n = new Date();
+                var d = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+                formBtn.href = '/mobile-keys/' + formBtn.dataset.keyId + '/ownership-form?d=' + d;
+                // The server saves it on this first click; reflect that without
+                // a reload. (A saved form ignores ?d and keeps its own date.)
+                var src = formBtn._source;
+                if (src && !src.dataset.formDate) {
+                    var md = String(n.getMonth() + 1).padStart(2, '0') + '/' + String(n.getDate()).padStart(2, '0') + '/' + n.getFullYear();
+                    src.dataset.formDate = md;
+                    formBtn.textContent = '📎 Form (' + md + ')';
+                    formBtn.title = 'Saved ownership form, generated ' + md;
+                }
+            });
 
             document.querySelectorAll('.key-code-open').forEach(function (btn) {
                 btn.addEventListener('click', function (e) {
