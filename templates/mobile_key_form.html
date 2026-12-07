@@ -152,14 +152,20 @@
                     </div>
                 </div>
 
-                <div class="field">
-                    <label for="key_type">Type</label>
-                    <select name="key_type" id="key_type" required>
-                        <option value="" disabled {% if not form.key_type %}selected{% endif %}>Select...</option>
-                        {% for t in key_types %}
-                        <option value="{{ t }}" {% if form.key_type == t %}selected{% endif %}>{{ t }}</option>
-                        {% endfor %}
-                    </select>
+                <div class="row">
+                    <div>
+                        <label for="key_type">Type</label>
+                        <select name="key_type" id="key_type" required>
+                            <option value="" disabled {% if not form.key_type %}selected{% endif %}>Select...</option>
+                            {% for t in key_types %}
+                            <option value="{{ t }}" {% if form.key_type == t %}selected{% endif %}>{{ t }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mileage">Mileage <span style="color: #9ca3af; font-weight: 400; font-size: 0.85rem;">(optional)</span></label>
+                        <input type="text" name="mileage" id="mileage" inputmode="numeric" placeholder="e.g. 32150" value="{{ form.mileage or '' }}">
+                    </div>
                 </div>
 
                 <div class="row">

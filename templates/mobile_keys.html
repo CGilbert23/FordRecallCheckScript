@@ -164,6 +164,7 @@
                             <th>Year</th>
                             <th>Make</th>
                             <th>Model</th>
+                            <th class="num">Miles</th>
                             <th class="col-divider">Type</th>
                             <th>Fob P/N</th>
                             <th>Blank P/N</th>
@@ -235,6 +236,7 @@
                             <td>{{ k.year }}</td>
                             <td>{{ k.make }}</td>
                             <td class="wrap">{{ k.model }}</td>
+                            <td class="num">{{ '{:,}'.format(k.mileage) if k.mileage is not none else '--' }}</td>
                             <td class="col-divider">{{ k.key_type }}</td>
                             <td>{{ k.key_fob_part_number or '—' }}</td>
                             <td>{{ k.key_blank_part_number or '—' }}</td>
@@ -306,7 +308,7 @@
                         {{ key_row(k) }}
                     {% endfor %}
                         <tr class="no-results-row" id="noResultsRow" style="display: none;">
-                            <td colspan="25">No keys match that search.</td>
+                            <td colspan="26">No keys match that search.</td>
                         </tr>
                     </tbody>
                 </table>

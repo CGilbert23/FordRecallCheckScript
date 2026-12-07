@@ -1258,6 +1258,7 @@ def _parse_mobile_key_form(req):
         'year': (req.form.get('year') or '').strip(),
         'make': (req.form.get('make') or '').strip(),
         'model': (req.form.get('model') or '').strip(),
+        'mileage': (req.form.get('mileage') or '').strip(),
         'key_type': (req.form.get('key_type') or '').strip(),
         'key_fob_part_number': (req.form.get('key_fob_part_number') or '').strip(),
         'key_fob_cost': (req.form.get('key_fob_cost') or '').strip(),
@@ -1313,6 +1314,15 @@ def _parse_mobile_key_form(req):
     if form['key_type'] not in db.KEY_TYPES:
         return form, 'Pick a Key Type from the list.', None
 
+    # Optional — blank (or "--") saves as NULL and shows as "--" on the list.
+    mileage_raw = form['mileage'].replace(',', '').strip()
+    if mileage_raw in ('', '--', '-'):
+        mileage = None
+    elif mileage_raw.isdecimal() and int(mileage_raw) <= 2_000_000:
+        mileage = int(mileage_raw)
+    else:
+        return form, 'Mileage must be a whole number, e.g. 32150.', None
+
     fob_cost, err = _parse_money(form['key_fob_cost'])
     if err:
         return form, err, None
@@ -1346,6 +1356,7 @@ def _parse_mobile_key_form(req):
         'year': year,
         'make': form['make'],
         'model': form['model'],
+        'mileage': mileage,
         'key_type': form['key_type'],
         'key_fob_part_number': fob_part or None,
         'key_fob_cost': fob_cost,
@@ -1557,6 +1568,7 @@ def mobile_key_edit(key_id):
         'year': str(existing.get('year') or ''),
         'make': db.normalize_key_make(existing.get('make')) or '',
         'model': existing.get('model') or '',
+        'mileage': str(existing['mileage']) if existing.get('mileage') is not None else '',
         'key_type': existing.get('key_type') or '',
         'key_fob_part_number': existing.get('key_fob_part_number') or '',
         'key_fob_cost': f"{float(existing['key_fob_cost']):.2f}" if existing.get('key_fob_cost') is not None else '',

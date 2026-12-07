@@ -166,6 +166,8 @@ create table mobile_keys (
   year integer not null check (year between 2000 and 2100),
   make text not null,
   model text not null,
+  -- Odometer. Route Sheet keys arrive with it; otherwise typed on the form.
+  mileage integer check (mileage is null or mileage >= 0),
   key_type text not null check (key_type in ('Fob', 'Turnkey', 'Flip Key')),
   key_fob_part_number text,
   key_fob_cost numeric(10, 2),
