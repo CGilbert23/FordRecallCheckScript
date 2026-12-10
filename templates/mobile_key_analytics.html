@@ -39,6 +39,9 @@
         .stat-sub .sub-unable { color: #b91c1c; }
         .stat-sub .sub-skipped { color: #6b7280; }
         .unable-card tfoot td { background: #fdecec; color: #991b1b; }
+        .skipped-card { border-top: 3px solid #9ca3af; }
+        .skipped-card tfoot td { background: #f3f4f6; color: #374151; }
+        .note-cell { color: #4b5563; font-size: 0.85rem; white-space: pre-wrap; }
         @media (max-width: 700px) { .stat-cards { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -63,7 +66,7 @@
                 {% set notes = [] %}
                 {% if stats.sublet %}{% set _ = notes.append('<span>incl. %d sublet</span>' % (stats.sublet | length)) %}{% endif %}
                 {% if stats.unable %}{% set _ = notes.append('<span class="sub-unable">%d unable not counted</span>' % (stats.unable | length)) %}{% endif %}
-                {% if stats.skipped %}{% set _ = notes.append('<span class="sub-skipped">%d skipped not counted</span>' % stats.skipped) %}{% endif %}
+                {% if stats.skipped %}{% set _ = notes.append('<span class="sub-skipped">%d skipped not counted</span>' % (stats.skipped | length)) %}{% endif %}
                 {% if notes %}<div class="stat-sub">{{ notes | join(' &middot; ') | safe }}</div>{% endif %}
             </div>
             <div class="stat-card">
@@ -215,6 +218,43 @@
             </table>
             {% else %}
             <p class="empty">No keys marked Unable in this period.</p>
+            {% endif %}
+        </div>
+
+        {# Skipped keys were never ordered -- left out of everything above, just listed. #}
+        <div class="card skipped-card">
+            <h2>Skipped Keys &mdash; {{ period_label }}</h2>
+            <p class="hint">Never ordered &mdash; we knew going in we couldn't do these. <strong>Not counted</strong> in any of the totals above.</p>
+            {% if stats.skipped %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Appt Date</th>
+                        <th>Customer</th>
+                        <th>Vehicle</th>
+                        <th>RO</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k in stats.skipped %}
+                    <tr>
+                        <td>{{ k.cut_date | format_short_date or '—' }}</td>
+                        <td>{{ k.customer_display }}</td>
+                        <td>{{ k.year }} {{ k.make }} {{ k.model }}</td>
+                        <td>{{ k.ro_number or '—' }}</td>
+                        <td class="note-cell">{{ k.notes or '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="5">Total &mdash; {{ stats.skipped | length }} key{{ '' if stats.skipped | length == 1 else 's' }} skipped</td>
+                    </tr>
+                </tfoot>
+            </table>
+            {% else %}
+            <p class="empty">No keys marked Skipped in this period.</p>
             {% endif %}
         </div>
     </div>

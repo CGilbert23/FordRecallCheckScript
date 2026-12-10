@@ -1418,8 +1418,10 @@ def _key_analytics(rows):
     cost we ate on them. Sublet keys (another dealership did the programming)
     still got done, so they count everywhere; they're just called out.
     """
-    # Skipped keys were never attempted -- they don't belong in any figure.
-    skipped = sum(1 for r in rows if r.get('skipped'))
+    # Skipped keys were never attempted -- they don't belong in any figure,
+    # just listed in their own section at the bottom.
+    skipped = sorted((r for r in rows if r.get('skipped')),
+                     key=lambda r: str(r.get('cut_date') or ''), reverse=True)
     rows = [r for r in rows if not r.get('skipped')]
     unable = [r for r in rows if r.get('unable')]
     rows = [r for r in rows if not r.get('unable')]
